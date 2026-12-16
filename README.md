@@ -8,10 +8,14 @@ Use Node 24 LTS (24.3 or later) and npm.
 
 ```sh
 npm ci
-npx expo start
+npm run ios
 ```
 
-On an iPhone, install a compatible Expo Go build, connect to the same network and scan the QR code with Camera. On Android, scan from Expo Go. On a Mac with Xcode and an installed simulator, press i in the Expo terminal. Press a for a configured Android emulator.
+On a Mac with Xcode and an installed simulator, this compiles and opens the local development build. For a connected iPhone, use `npx expo run:ios --device` instead and select your signing team if prompted. After installing the development build, start Metro with `npx expo start --dev-client`. Rebuild after changing native dependencies or native configuration.
+
+For Android use `npm run android` with an emulator or connected device. For a compatible Expo Go installation, start with `npx expo start --go` and scan the QR code.
+
+The development app uses `com.habeshatech.adera` and the `adera` URI scheme.
 
 ## Try the app
 

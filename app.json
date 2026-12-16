@@ -5,7 +5,14 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "ios": { "supportsTablet": false },
-    "android": { "predictiveBackGestureEnabled": false }
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.habeshatech.adera"
+    },
+    "android": {
+      "predictiveBackGestureEnabled": false,
+      "package": "com.habeshatech.adera"
+    },
+    "scheme": "adera"
   }
 }
