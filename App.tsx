@@ -12,38 +12,20 @@ import {
   Platform,
   ScrollView,
   Text,
-  TextInput,
   View,
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Logo, Landscape, Avatar, Icon, type Glyph } from './src/Art';
-import {
-  CTA,
-  Tap,
-  Link,
-  Choice,
-  Detail,
-  s,
-  green,
-  ink,
-  gold,
-  paper,
-  muted,
-} from './src/ui';
+import { Logo, Avatar, Icon, type Glyph } from './src/Art';
+import { Tap, Link, s, green, gold, paper, muted } from './src/ui';
 import {
   quote,
-  fee,
   rate,
   money,
   contacts,
   chats,
   samples,
-  payments,
-  methods,
-  destination,
   share,
   type Transfer,
 } from './src/model';
@@ -52,9 +34,13 @@ import {
   Settings,
   initialPreferences,
   type Setting,
-} from './src/Profile';
+} from './src/screens/Profile';
+import { Home } from './src/screens/Home';
+import { Activity, Notifications } from './src/screens/Activity';
+import { Recipients } from './src/screens/Recipients';
+import { renderSend, steps } from './src/screens/Send';
+import { renderMessages } from './src/screens/Messages';
 const tabs = ['Home', 'Recipients', 'Send', 'Activity', 'Profile'] as const;
-const steps = ['Amount', 'Recipient', 'Delivery', 'Payment', 'Review'] as const;
 type Screen =
   | Setting
   | (typeof tabs)[number]
@@ -66,8 +52,7 @@ type Screen =
   | 'Success'
   | 'Notifications'
   | 'Add recipient';
-const tabIcons: Glyph[] = ['home', 'people', 'send', 'clock', 'user'],
-  deliveryIcons: Glyph[] = ['bank', 'phone', 'bank'];
+const tabIcons: Glyph[] = ['home', 'people', 'send', 'clock', 'user'];
 const exchange = '£1 = ' + money(rate) + ' ETB';
 const clock = () =>
   new Date().toLocaleTimeString('en-GB', {
@@ -91,7 +76,6 @@ export default function App() {
 }
 function Demo() {
   const { width, fontScale } = useWindowDimensions();
-  const size = Math.min(56, Math.floor((width - 70) / 5));
   const [preferences, setPreferences] = useState(initialPreferences);
   const [originChat, setOriginChat] = useState(-1);
   const [stack, setStack] = useState<Screen[]>(['Home']);
@@ -210,146 +194,12 @@ function Demo() {
     if (prev[prev.length - 2] === 'Review') setStack(prev.slice(0, -1));
     else setStack([...prev, 'Delivery']);
   }
-  const contact = (i: number, action = () => select(i)) => (
-    <Tap key={i} label={contacts[i]} action={action} style={s.item}>
-      <Avatar i={i} />
-      <View style={s.fill}>
-        <Text style={s.b}>{contacts[i]}</Text>
-        <Text style={s.small}>Ethiopia</Text>
-      </View>
-      <Icon name={page === 'New chat' ? 'chat' : 'next'} />
-    </Tap>
-  );
-  const activity = (n: number) =>
-    history.slice(0, n).map((r) => (
-      <Tap
-        key={r.id}
-        label={contacts[r.person] + ' £' + money(r.gbp)}
-        action={() => see(r)}
-        style={s.item}
-      >
-        <Avatar i={r.person} />
-        <View style={s.fill}>
-          <Text style={s.b}>{contacts[r.person]}</Text>
-          <Text style={s.small}>
-            {r.date} · {methods[r.method]}
-          </Text>
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={s.b}>£{money(r.gbp)}</Text>
-          <Text style={[s.small, { color: green }]}>Delivered</Text>
-        </View>
-      </Tap>
-    ));
-  const section = (t: string, p: Screen) => (
-    <View style={s.between}>
-      <Text style={s.heading}>{t}</Text>
-      <Link label="View all" action={() => reset(p)} />
-    </View>
-  );
-  const summary = (v: Pick<Transfer, 'gbp' | 'etb' | 'total'>) => (
-    <View style={s.box}>
-      <Detail label="You send" value={'£' + money(v.gbp)} />
-      <Detail label="Exchange rate" value={exchange} />
-      <Detail label="Transfer fee" value={'£' + money(fee)} />
-      <Detail
-        label={page === 'Review' ? 'Total to pay' : 'Total paid'}
-        value={'£' + money(v.total)}
-      />
-      <Detail label="They receive" value={money(v.etb) + ' ETB'} />
-    </View>
-  );
-  const title = (a: string, b: string) => (
-    <View style={{ gap: 5 }}>
-      <Text style={s.title}>{a}</Text>
-      <Text style={s.small}>{b}</Text>
-    </View>
-  );
   let body: ReactNode = null,
     footer: ReactNode = null;
+  const talking = page === 'Chat';
   if (page === 'Home')
-    body = (
-      <>
-        <Text style={s.title}>Hi, Alex</Text>
-        <LinearGradient
-          colors={['#033b31', '#086653']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={s.hero}
-        >
-          <Landscape />
-          <Text style={{ color: '#d4eadd' }}>Today’s demo rate</Text>
-          <Text
-            style={[
-              s.title,
-              {
-                fontSize: size < 54 ? 21 : 24,
-                color: 'white',
-                marginBottom: 15,
-              },
-            ]}
-          >
-            {exchange}
-          </Text>
-          <CTA bright label="Send money" action={() => start()} />
-        </LinearGradient>
-        {section('Quick send', 'Recipients')}
-        <View style={s.between}>
-          <Tap
-            label="Choose recipient"
-            style={s.center}
-            action={() =>
-              saved.length < contacts.length
-                ? goto('Add recipient')
-                : reset('Recipients')
-            }
-          >
-            <View
-              style={[
-                s.round,
-                {
-                  height: size,
-                  width: size,
-                  borderRadius: size / 2,
-                  borderStyle: 'dashed',
-                  borderColor: '#699b86',
-                  borderWidth: 1,
-                },
-              ]}
-            >
-              <Icon name="plus" />
-            </View>
-            <Text style={s.small}>
-              {saved.length < contacts.length ? 'New' : 'All'}
-            </Text>
-          </Tap>
-          {saved.slice(0, 4).map((i) => (
-            <Tap
-              key={i}
-              label={contacts[i]}
-              style={s.center}
-              action={() => start(i)}
-            >
-              <Avatar i={i} size={size} />
-              <Text style={[s.small, { color: ink }]}>
-                {contacts[i].split(' ')[0]}
-              </Text>
-            </Tap>
-          ))}
-        </View>
-        <View>
-          {section('Recent activity', 'Activity')}
-          {activity(3)}
-        </View>
-      </>
-    );
-  if (page === 'Activity')
-    body = (
-      <>
-        {title(page, 'Your simulated transfers')}
-        <View>{activity(history.length)}</View>
-      </>
-    );
+    body = <Home {...{ saved, history, see, start, goto, reset, exchange }} />;
+  if (page === 'Activity') body = <Activity history={history} see={see} />;
   if (page === 'Profile')
     body = <Profile preferences={preferences} open={goto} />;
   if (
@@ -371,16 +221,10 @@ function Demo() {
     );
   if (page === 'Notifications')
     body = (
-      <>
-        <Text style={s.heading}>Latest transfer</Text>
-        {activity(1)}
-        <Choice
-          name="chat"
-          label="Messages"
-          sub={unread + ' unread'}
-          action={() => goto('Messages')}
-        />
-      </>
+      <Notifications
+        {...{ history, see, unread }}
+        openMessages={() => goto('Messages')}
+      />
     );
   if (
     page === 'Recipients' ||
@@ -388,349 +232,61 @@ function Demo() {
     page === 'Add recipient' ||
     page === 'New chat'
   ) {
-    const adding = page === 'Add recipient',
-      all = page === 'New chat' || adding;
-    const choices = contacts
-      .map((_, i) => i)
-      .filter((i) => !adding || !saved.includes(i));
     body = (
-      <>
-        {title(
-          all ? page : page === 'Recipient' ? 'Who’s it for?' : page,
-          all ? 'Choose a sample contact.' : 'Choose a recipient in Ethiopia.',
-        )}
-        <View>{(all ? choices : saved).map((i) => contact(i))}</View>
-        {!all && saved.length < contacts.length && (
-          <Choice
-            name="plus"
-            label="Add recipient"
-            sub="Choose a sample contact"
-            action={() => goto('Add recipient')}
-          />
-        )}
-      </>
-    );
-  }
-  if (page === 'Amount') {
-    body = (
-      <>
-        {title(
-          'How much?',
-          person < 0
-            ? 'United Kingdom to Ethiopia'
-            : 'Sending to ' + contacts[person],
-        )}
-        {[false, true].map((rev) => (
-          <View key={String(rev)} style={{ gap: 12 }}>
-            {rev && (
-              <Text style={[s.link, { textAlign: 'center' }]}>{exchange}</Text>
-            )}
-            <View style={s.box}>
-              <Text style={s.small}>{rev ? 'They receive' : 'You send'}</Text>
-              <View style={s.row}>
-                <TextInput
-                  accessibilityLabel={rev ? 'Ethiopian birr' : 'British pounds'}
-                  keyboardType="decimal-pad"
-                  selectTextOnFocus
-                  maxLength={10}
-                  value={
-                    reverse === rev
-                      ? amount
-                      : q
-                        ? ((rev ? q.etb : q.gbp) / 100).toFixed(2)
-                        : ''
-                  }
-                  style={s.input}
-                  onChangeText={(v) => {
-                    setReverse(rev);
-                    setAmount(v);
-                  }}
-                />
-                <Text style={s.pill}>{rev ? '🇪🇹  ETB' : '🇬🇧  GBP'}</Text>
-              </View>
-            </View>
-          </View>
-        ))}
-        {!q && (
-          <Text style={{ color: '#a33526' }}>
-            Enter £1 to £5,000 or the equivalent in birr, with up to two decimal
-            places.
-          </Text>
-        )}
-        {reverse && q && (
-          <Detail label="After penny rounding" value={money(q.etb) + ' ETB'} />
-        )}
-        <Detail label="Transfer fee" value={'£' + money(fee)} />
-        <Detail label="Total to pay" value={q ? '£' + money(q.total) : '—'} />
-        <Text style={s.small}>Demo only. No money will move.</Text>
-      </>
-    );
-  }
-  if (page === 'Delivery')
-    body = (
-      <>
-        {title(
-          'Delivery method',
-          'How should ' +
-            contacts[person].split(' ')[0] +
-            ' receive the money?',
-        )}
-        {methods.map((m, i) => (
-          <Choice
-            key={m}
-            name={deliveryIcons[i]}
-            label={m}
-            sub={destination(person, i)}
-            on={method === i}
-            action={() => setMethod(i)}
-          />
-        ))}
-        <Detail
-          label="Demo arrival"
-          value={method === 2 ? 'Within 1 hour' : 'In minutes'}
-        />
-      </>
-    );
-  if (page === 'Payment' && q)
-    body = (
-      <>
-        {title('How will you pay?', 'Choose a demo payment method.')}
-        {payments.map((p, i) => (
-          <Choice
-            key={p}
-            name={i ? 'bank' : 'card'}
-            label={p}
-            sub={i ? 'Sample UK account' : 'Sample debit card'}
-            on={payment === i}
-            action={() => setPayment(i)}
-          />
-        ))}
-        <Detail label="Total to pay" value={'£' + money(q.total)} />
-      </>
-    );
-  if (['Payment', 'Amount', 'Delivery'].includes(page))
-    footer = (
-      <CTA
-        label={
-          editing
-            ? 'Save changes'
-            : page === 'Payment'
-              ? 'Review transfer'
-              : 'Continue'
-        }
-        disabled={!q}
-        action={() =>
-          editing
-            ? pop()
-            : goto(
-                page === 'Amount' && person >= 0 ? 'Delivery' : steps[step + 1],
-              )
-        }
+      <Recipients
+        {...{ page, saved, select }}
+        add={() => goto('Add recipient')}
       />
     );
-  if (page === 'Review' && q) {
-    body = (
-      <>
-        {title(
-          'Review transfer',
-          'Tap a detail to change it before confirming.',
-        )}
-        {contact(person, () => goto('Recipient'))}
-        <Choice
-          name={deliveryIcons[method]}
-          label={methods[method]}
-          sub={destination(person, method)}
-          action={() => goto('Delivery')}
-        />
-        <Choice
-          name={payment ? 'bank' : 'card'}
-          label={payments[payment]}
-          sub="Payment method"
-          action={() => goto('Payment')}
-        />
-        <Link label="Edit amount" action={() => goto('Amount')} />
-        {summary(q)}
-        <Text style={s.small}>This simulation won’t charge your account.</Text>
-      </>
-    );
-    footer = <CTA label="Confirm demo transfer" action={confirm} />;
   }
-  if (page === 'Receipt' || page === 'Success') {
-    const r = receipt,
-      i = r.person,
-      already = threads[i].some((m) => m.receipt?.id === r.id);
-    body = (
-      <>
-        <View style={s.center}>
-          <View
-            style={[
-              s.round,
-              {
-                width: 76,
-                height: 76,
-                borderRadius: 38,
-                backgroundColor: '#dff4e7',
-              },
-            ]}
-          >
-            <Icon name="check" size={40} color={green} />
-          </View>
-          <Text style={s.title}>Transfer delivered</Text>
-          <Text style={s.small}>{contacts[i]} received</Text>
-          <Text style={[s.title, { fontSize: 32 }]}>{money(r.etb)} ETB</Text>
-          <Text style={s.pill}>Simulation · No money moved</Text>
-        </View>
-        <View style={s.box}>
-          <Detail label="Reference" value={r.id} />
-          <Detail label="Date" value={r.date} />
-          <Detail label="Delivery" value={methods[r.method]} />
-          <Detail label="Destination" value={destination(i, r.method)} />
-          <Detail label="Paid with" value={payments[r.payment]} />
-        </View>
-        {summary(r)}
-      </>
-    );
-    footer = (
-      <>
-        {page === 'Success' ? (
-          <CTA
-            label={originChat === i ? 'Back to chat' : 'Done'}
-            action={() => (originChat === i ? openChat(i) : reset('Home'))}
-          />
-        ) : (
-          <CTA label="Send again" action={() => start(i, r)} />
-        )}
-        <Link
-          label={
-            already
-              ? 'View chat'
-              : 'Share receipt with ' + contacts[i].split(' ')[0]
-          }
-          action={() => {
-            if (!already) append(i, r);
-            openChat(i);
-          }}
-        />
-      </>
-    );
+  if (
+    page === 'Amount' ||
+    page === 'Delivery' ||
+    page === 'Payment' ||
+    page === 'Review' ||
+    page === 'Success' ||
+    page === 'Receipt'
+  ) {
+    ({ body, footer } = renderSend({
+      page,
+      editing,
+      exchange,
+      person,
+      amount,
+      reverse,
+      payment,
+      method,
+      q,
+      setAmount,
+      setReverse,
+      setMethod,
+      setPayment,
+      goto,
+      pop,
+      confirm,
+      receipt,
+      threads,
+      originChat,
+      openChat,
+      reset,
+      start,
+      append,
+    }));
   }
-  if (page === 'Messages')
-    body = (
-      <>
-        <View style={s.between}>
-          <Text style={s.title}>Chats</Text>
-          <Link label="+ New chat" action={() => goto('New chat')} />
-        </View>
-        <Text style={s.small}>Demo only · Messages stay in this session.</Text>
-        <View>
-          {order.map((i) => {
-            const last = threads[i][threads[i].length - 1];
-            return (
-              <Tap
-                key={i}
-                style={s.item}
-                label={contacts[i] + ', ' + last.text}
-                action={() => openChat(i)}
-              >
-                <Avatar i={i} />
-                <View style={s.fill}>
-                  <Text style={s.b}>{contacts[i]}</Text>
-                  <Text numberOfLines={1} style={s.small}>
-                    {last.mine ? 'You · ' : ''}
-                    {last.text}
-                  </Text>
-                </View>
-                <View style={s.center}>
-                  <Text style={s.small}>{last.time}</Text>
-                  {i === 0 && unread > 0 && (
-                    <Text style={s.count}>{unread}</Text>
-                  )}
-                </View>
-              </Tap>
-            );
-          })}
-        </View>
-      </>
-    );
-  const talking = page === 'Chat';
-  if (talking) {
-    body = (
-      <>
-        <Text style={[s.small, { textAlign: 'center' }]}>
-          Only visible to you in this demo
-        </Text>
-        {threads[chat].map((m, j) => {
-          const r = m.receipt;
-          return r ? (
-            <Tap
-              key={j}
-              label="View receipt"
-              action={() => see(r)}
-              style={[s.msg, s.mine, { backgroundColor: '#ffedca' }]}
-            >
-              <Text style={s.small}>Demo transfer</Text>
-              <Text style={s.heading}>{money(r.etb)} ETB</Text>
-              <Text style={s.link}>View receipt ›</Text>
-            </Tap>
-          ) : (
-            <View key={j} style={[s.msg, m.mine && s.mine]}>
-              <Text
-                selectable
-                style={{
-                  fontSize: 16,
-                  lineHeight: 22,
-                  color: m.mine ? 'white' : ink,
-                }}
-              >
-                {m.text}
-              </Text>
-              <Text
-                style={[
-                  s.small,
-                  { alignSelf: 'flex-end', color: m.mine ? '#cee4d9' : muted },
-                ]}
-              >
-                {m.time}
-              </Text>
-            </View>
-          );
-        })}
-      </>
-    );
-    footer = (
-      <View style={s.row}>
-        <TextInput
-          accessibilityLabel="Message"
-          placeholder="Write a message…"
-          placeholderTextColor={muted}
-          maxLength={1200}
-          multiline
-          style={[
-            s.box,
-            s.fill,
-            {
-              borderRadius: 24,
-              fontSize: 16,
-              maxHeight: 105,
-              paddingVertical: 12,
-              color: ink,
-            },
-          ]}
-          value={drafts[chat]}
-          onChangeText={(v) =>
-            setDrafts((old) => old.map((d, i) => (i === chat ? v : d)))
-          }
-        />
-        <Tap
-          label="Send message"
-          disabled={!drafts[chat].trim()}
-          style={[s.round, { backgroundColor: green }]}
-          action={() => append(chat)}
-        >
-          <Icon name="send" color="white" />
-        </Tap>
-      </View>
-    );
+  if (page === 'Chat' || page === 'Messages') {
+    ({ body, footer } = renderMessages({
+      page,
+      chat,
+      threads,
+      order,
+      unread,
+      drafts,
+      setDrafts,
+      openChat,
+      append,
+      see,
+      goto,
+    }));
   }
   return (
     <View

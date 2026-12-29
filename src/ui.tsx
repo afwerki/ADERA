@@ -239,3 +239,12 @@ export function Detail({ label, value }: { label: string; value: string }) {
     </View>
   );
 }
+
+export function title(a: string, b: string) {
+  return (
+    <View style={{ gap: 5 }}>
+      <Text style={s.title}>{a}</Text>
+      <Text style={s.small}>{b}</Text>
+    </View>
+  );
+}

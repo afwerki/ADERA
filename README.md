@@ -19,6 +19,7 @@ The development app uses `com.habeshatech.adera` and the `adera` URI scheme.
 
 ## Try the app
 
+- Scroll below Recent activity on Home and tap a sample event to expand or collapse its details.
 - Choose Send money on Home or tap a recipient under Quick send.
 - Enter GBP or ETB. The sample quote uses £1 = 206.25 ETB, with £1.99 added to the sender's total. Amounts are stored in minor units and rounded to the nearest penny or cent.
 - Choose a sample recipient, delivery option and payment method. Edit any detail on Review before confirming.
@@ -37,10 +38,19 @@ npx expo export --platform all
 
 The export generates JavaScript bundles in dist. Installing standalone native apps requires a separate native build.
 
-## Source
+## Where to make changes
 
-- App.tsx handles navigation, conversation state and transfer screens.
-- src/Art.tsx contains the vector artwork and icons.
-- src/ui.tsx contains shared controls, typography and colours.
-- src/model.ts contains the example data, quote calculations and receipt sharing logic.
-- tests/model.mjs checks calculations, input limits and duplicate sharing.
+| File | Responsibility |
+| --- | --- |
+| App.tsx | Navigation, shared session state, header, bottom tabs and screen layout |
+| src/screens/Home.tsx | Rate card, quick send, recent transfers and placement of announcements |
+| src/events/EventAnnouncements.tsx | Fictional event list and expandable cards. Edit the events array here. An empty list hides this section. |
+| src/screens/Recipients.tsx | Saved recipients, contact selection and new chat picker |
+| src/screens/Send.tsx | Amount, delivery, payment, review and receipts |
+| src/screens/Activity.tsx | Transfer history, shared transfer list and notifications |
+| src/screens/Profile.tsx | Account details, settings and transfer preferences |
+| src/screens/Messages.tsx | Chat list, conversation and composer |
+| src/ui.tsx | Shared controls, typography and colours |
+| src/Art.tsx | Vector artwork and icons |
+| src/model.ts | Demo data, quotes and receipt sharing |
+| tests/model.mjs | Calculations, input limits and duplicate sharing tests |

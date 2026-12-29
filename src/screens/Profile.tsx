@@ -1,7 +1,7 @@
 import { Switch, Text, View } from 'react-native';
-import { Icon, type Glyph } from './Art';
-import { Choice, Detail, Tap, gold, green, s } from './ui';
-import { methods, payments } from './model';
+import { Icon, type Glyph } from '../Art';
+import { Choice, Detail, Tap, gold, green, s } from '../ui';
+import { methods, payments } from '../model';
 
 export const initialPreferences = {
   payment: 0,
