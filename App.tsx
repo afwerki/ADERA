@@ -47,9 +47,16 @@ import {
   share,
   type Transfer,
 } from './src/model';
+import {
+  Profile,
+  Settings,
+  initialPreferences,
+  type Setting,
+} from './src/Profile';
 const tabs = ['Home', 'Recipients', 'Send', 'Activity', 'Profile'] as const;
 const steps = ['Amount', 'Recipient', 'Delivery', 'Payment', 'Review'] as const;
 type Screen =
+  | Setting
   | (typeof tabs)[number]
   | (typeof steps)[number]
   | 'Messages'
@@ -83,7 +90,9 @@ export default function App() {
   );
 }
 function Demo() {
-  const size = Math.min(56, Math.floor((useWindowDimensions().width - 70) / 5));
+  const { width, fontScale } = useWindowDimensions();
+  const size = Math.min(56, Math.floor((width - 70) / 5));
+  const [preferences, setPreferences] = useState(initialPreferences);
   const [originChat, setOriginChat] = useState(-1);
   const [stack, setStack] = useState<Screen[]>(['Home']);
   const page = stack[stack.length - 1],
@@ -142,8 +151,8 @@ function Demo() {
     lock.current = false;
     setOriginChat(page === 'Chat' ? chat : -1);
     setPerson(i);
-    setMethod(r?.method ?? 0);
-    setPayment(r?.payment ?? 0);
+    setMethod(r?.method ?? preferences.delivery);
+    setPayment(r?.payment ?? preferences.payment);
     setAmount(((r?.gbp ?? 10000) / 100).toFixed(2));
     setReverse(false);
     goto('Amount');
@@ -342,16 +351,23 @@ function Demo() {
       </>
     );
   if (page === 'Profile')
+    body = <Profile preferences={preferences} open={goto} />;
+  if (
+    page === 'Personal details' ||
+    page === 'Identity verification' ||
+    page === 'Security' ||
+    page === 'Transfer defaults' ||
+    page === 'Alert preferences' ||
+    page === 'Help & privacy'
+  )
     body = (
-      <>
-        {title('Alex Morgan', 'Sample account · United Kingdom')}
-        <View style={s.box}>
-          <Detail label="Currency" value="GBP" />
-          <Detail label="Payment" value={payments[0]} />
-          <Detail label="Destination" value="Ethiopia" />
-        </View>
-        <CTA label="View activity" action={() => reset('Activity')} />
-      </>
+      <Settings
+        page={page}
+        preferences={preferences}
+        change={(patch) =>
+          setPreferences((current) => ({ ...current, ...patch }))
+        }
+      />
     );
   if (page === 'Notifications')
     body = (
@@ -747,7 +763,7 @@ function Demo() {
         ) : (
           <>
             {!root && page !== 'Success' && (
-              <Text style={s.b}>
+              <Text style={[s.b, { flexShrink: 1 }]}>
                 {step >= 0
                   ? 'Send money'
                   : page === 'Receipt'
@@ -756,7 +772,9 @@ function Demo() {
               </Text>
             )}
             <View style={s.row}>
-              <Text style={s.pill}>Demo</Text>
+              {(!root || width >= 360 * fontScale) && (
+                <Text style={s.pill}>Demo</Text>
+              )}
               {root && (
                 <Tap
                   label="Notifications"
@@ -764,6 +782,15 @@ function Demo() {
                   action={() => goto('Notifications')}
                 >
                   <Icon name="bell" />
+                </Tap>
+              )}
+              {root && page !== 'Profile' && (
+                <Tap
+                  label="Profile and settings"
+                  style={[s.round, { backgroundColor: green }]}
+                  action={() => goto('Profile')}
+                >
+                  <Icon name="user" color={gold} />
                 </Tap>
               )}
             </View>
