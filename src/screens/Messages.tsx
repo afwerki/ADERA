@@ -1,7 +1,7 @@
 import type { ReactNode, Dispatch, SetStateAction } from 'react';
 import { Text, View, TextInput } from 'react-native';
 import { Avatar, Icon } from '../Art';
-import { Link, Tap, s, green, ink, muted } from '../ui';
+import { Link, Tap, s, violet, ink, muted } from '../ui';
 import { contacts, money, type Message, type Transfer } from '../model';
 type Props = {
   page: 'Chat' | 'Messages';
@@ -35,11 +35,11 @@ export function renderMessages({
     body = (
       <>
         <View style={s.between}>
-          <Text style={s.title}>Chats</Text>
+          <Text style={s.heading}>Conversations</Text>
           <Link label="+ New chat" action={() => goto('New chat')} />
         </View>
         <Text style={s.small}>Demo only · Messages stay in this session.</Text>
-        <View>
+        <View style={[s.box, { gap: 0, paddingVertical: 3 }]}>
           {order.map((i) => {
             const last = threads[i][threads[i].length - 1];
             return (
@@ -83,7 +83,7 @@ export function renderMessages({
               key={j}
               label="View receipt"
               action={() => see(r)}
-              style={[s.msg, s.mine, { backgroundColor: '#ffedca' }]}
+              style={[s.msg, s.mine, { backgroundColor: '#e9dcff' }]}
             >
               <Text style={s.small}>Demo transfer</Text>
               <Text style={s.heading}>{money(r.etb)} ETB</Text>
@@ -104,7 +104,7 @@ export function renderMessages({
               <Text
                 style={[
                   s.small,
-                  { alignSelf: 'flex-end', color: m.mine ? '#cee4d9' : muted },
+                  { alignSelf: 'flex-end', color: m.mine ? '#e0d7ff' : muted },
                 ]}
               >
                 {m.time}
@@ -141,7 +141,7 @@ export function renderMessages({
         <Tap
           label="Send message"
           disabled={!drafts[chat].trim()}
-          style={[s.round, { backgroundColor: green }]}
+          style={[s.round, { backgroundColor: violet }]}
           action={() => append(chat)}
         >
           <Icon name="send" color="white" />

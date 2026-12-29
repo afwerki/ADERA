@@ -45,6 +45,8 @@ export type Transfer = {
   method: number;
   payment: number;
   date: string;
+  timestamp: number;
+  status?: 'Delivered' | 'Pending';
 };
 export type Message = {
   text: string;
@@ -59,13 +61,14 @@ export function share(messages: Message[], receipt: Transfer, time: string) {
     { mine: true, text: money(receipt.etb) + ' ETB sent', time, receipt },
   ];
 }
-export const samples: Transfer[] = ['150', '75', '200'].map((v, i) => ({
+export const samples: Transfer[] = ['150', '75', '120', '80'].map((v, i) => ({
   ...quote(v)!,
   person: i,
   id: 'AD-' + (784215 + i),
-  method: i === 1 ? 1 : 0,
+  method: i % 2,
   payment: 0,
-  date: ['14 Dec', '9 Dec', '2 Dec'][i],
+  date: ['Today', 'Yesterday', '3 days ago', '5 days ago'][i],
+  timestamp: daysAgo([0, 1, 3, 5][i]),
 }));
 export const chats: Message[][] = [
   [
@@ -82,3 +85,27 @@ export const chats: Message[][] = [
   [],
   [],
 ];
+
+function daysAgo(n: number, now = new Date()) {
+  const date = new Date(now);
+  date.setDate(date.getDate() - n);
+  return date.getTime();
+}
+export function lastWeek(history: Transfer[], now = new Date()) {
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const day = new Date(daysAgo(6 - i, now));
+    return {
+      label: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][day.getDay()],
+      date: day.toDateString(),
+      amount: 0,
+    };
+  });
+  for (const row of history) {
+    if (row.status === 'Pending') continue;
+    const day = days.find(
+      (d) => d.date === new Date(row.timestamp).toDateString(),
+    );
+    if (day) day.amount += row.gbp;
+  }
+  return days;
+}

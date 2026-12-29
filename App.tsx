@@ -13,12 +13,17 @@ import {
   ScrollView,
   Text,
   View,
-  useWindowDimensions,
 } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Path } from 'react-native-svg';
 import { Logo, Avatar, Icon, type Glyph } from './src/Art';
-import { Tap, Link, s, green, gold, paper, muted } from './src/ui';
+import { Tap, Link, s, violet, ink, paper } from './src/ui';
 import {
   quote,
   rate,
@@ -40,19 +45,19 @@ import { Activity, Notifications } from './src/screens/Activity';
 import { Recipients } from './src/screens/Recipients';
 import { renderSend, steps } from './src/screens/Send';
 import { renderMessages } from './src/screens/Messages';
-const tabs = ['Home', 'Recipients', 'Send', 'Activity', 'Profile'] as const;
+const tabs = ['Home', 'Recipients', 'Send', 'Activity', 'Messages'] as const;
 type Screen =
   | Setting
   | (typeof tabs)[number]
   | (typeof steps)[number]
-  | 'Messages'
+  | 'Profile'
   | 'Chat'
   | 'New chat'
   | 'Receipt'
   | 'Success'
   | 'Notifications'
   | 'Add recipient';
-const tabIcons: Glyph[] = ['home', 'people', 'send', 'clock', 'user'];
+const tabIcons: Glyph[] = ['home', 'user', 'send', 'chart', 'chat'];
 const exchange = '£1 = ' + money(rate) + ' ETB';
 const clock = () =>
   new Date().toLocaleTimeString('en-GB', {
@@ -62,7 +67,6 @@ const clock = () =>
 export default function App() {
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
       <SafeAreaView style={{ flex: 1, backgroundColor: paper }}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -75,7 +79,7 @@ export default function App() {
   );
 }
 function Demo() {
-  const { width, fontScale } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [preferences, setPreferences] = useState(initialPreferences);
   const [originChat, setOriginChat] = useState(-1);
   const [stack, setStack] = useState<Screen[]>(['Home']);
@@ -88,7 +92,7 @@ function Demo() {
   const [person, setPerson] = useState(-1),
     [method, setMethod] = useState(0),
     [payment, setPayment] = useState(0);
-  const [amount, setAmount] = useState('100.00'),
+  const [amount, setAmount] = useState('150.00'),
     [reverse, setReverse] = useState(false);
   const [saved, setSaved] = useState([0, 1, 2, 3]);
   const [threads, setThreads] = useState(chats),
@@ -101,7 +105,8 @@ function Demo() {
   const q = quote(amount, reverse);
   const prior = useRef({ amount, reverse, method, payment });
   const goto = (p: Screen) => {
-    if (page === 'Review') prior.current = { amount, reverse, method, payment };
+    if (page === 'Review' || (page === 'Amount' && !editing))
+      prior.current = { amount, reverse, method, payment };
     Keyboard.dismiss();
     setStack([...stack, p]);
   };
@@ -114,7 +119,11 @@ function Demo() {
     if (!root) setStack(stack.slice(0, -1));
   };
   const back = () => {
-    if (editing) {
+    if (
+      editing ||
+      (stack[stack.length - 2] === 'Amount' &&
+        (page === 'Payment' || page === 'Delivery'))
+    ) {
       const old = prior.current;
       setAmount(old.amount);
       setReverse(old.reverse);
@@ -137,14 +146,14 @@ function Demo() {
     setPerson(i);
     setMethod(r?.method ?? preferences.delivery);
     setPayment(r?.payment ?? preferences.payment);
-    setAmount(((r?.gbp ?? 10000) / 100).toFixed(2));
+    setAmount(((r?.gbp ?? 15000) / 100).toFixed(2));
     setReverse(false);
     goto('Amount');
   }
   function openChat(i: number) {
     setChat(i);
     if (i === 0) setUnread(0);
-    setStack([stack[0], 'Messages', 'Chat']);
+    setStack(['Messages', 'Chat']);
   }
   function append(i: number, r?: Transfer) {
     const text = drafts[i].trim();
@@ -170,6 +179,7 @@ function Demo() {
       person,
       method,
       payment,
+      timestamp: Date.now(),
       date: 'Today · ' + clock(),
     };
     setReceipt(r);
@@ -191,12 +201,15 @@ function Demo() {
     setPerson(i);
     const prev =
       stack[stack.length - 2] === 'Recipient' ? stack.slice(0, -1) : stack;
-    if (prev[prev.length - 2] === 'Review') setStack(prev.slice(0, -1));
-    else setStack([...prev, 'Delivery']);
+    setStack(prev.slice(0, -1));
   }
   let body: ReactNode = null,
     footer: ReactNode = null;
   const talking = page === 'Chat';
+  const sending = step >= 0;
+  const showTabs = root || (page === 'Amount' && !editing);
+  const active = sending ? 'Send' : page;
+  const tint = sending ? 'white' : ink;
   if (page === 'Home')
     body = <Home {...{ saved, history, see, start, goto, reset, exchange }} />;
   if (page === 'Activity') body = <Activity history={history} see={see} />;
@@ -292,82 +305,108 @@ function Demo() {
     <View
       style={[s.fill, { width: '100%', maxWidth: 540, alignSelf: 'center' }]}
     >
-      <View
-        style={[
-          s.between,
-          { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 4 },
-        ]}
-      >
-        {root ? (
-          <Logo />
-        ) : page === 'Success' ? (
-          <Logo />
-        ) : (
-          <Tap label="Back" action={back} style={s.round}>
-            <Icon name="back" />
-          </Tap>
+      <StatusBar style={sending ? 'light' : 'dark'} />
+      <View style={{ paddingBottom: sending ? 24 : 0 }}>
+        {sending && (
+          <LinearGradient
+            colors={['#8e4fee', '#351778', '#a979fb']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: -insets.top,
+              bottom: 0,
+            }}
+          >
+            <Svg
+              width="100%"
+              height={34}
+              style={{ position: 'absolute', bottom: -1 }}
+              viewBox="0 0 360 34"
+              preserveAspectRatio="none"
+            >
+              <Path fill="#ffffff22" d="M90 34 Q300 48 360 0V34Z" />
+              <Path
+                fill={paper}
+                d="M0 14C42 -24 170 29 270 22Q347 14 360 34H0Z"
+              />
+            </Svg>
+          </LinearGradient>
         )}
-        {talking ? (
-          <>
-            <Avatar i={chat} size={38} />
-            <View style={s.fill}>
-              <Text style={s.b}>{contacts[chat]}</Text>
-              <Text style={s.small}>Demo chat</Text>
-            </View>
-            <Link label="Send money" action={() => start(chat)} />
-          </>
-        ) : (
-          <>
-            {!root && page !== 'Success' && (
-              <Text style={[s.b, { flexShrink: 1 }]}>
-                {step >= 0
-                  ? 'Send money'
-                  : page === 'Receipt'
-                    ? 'Transfer receipt'
-                    : page}
-              </Text>
-            )}
-            <View style={s.row}>
-              {(!root || width >= 360 * fontScale) && (
+        <View
+          style={[s.row, { paddingHorizontal: 16, paddingVertical: 7, gap: 8 }]}
+        >
+          {!root && page !== 'Success' && (
+            <Tap
+              label="Back"
+              action={back}
+              style={{ paddingVertical: 10, paddingRight: 6 }}
+            >
+              <Icon name="back" color={tint} />
+            </Tap>
+          )}
+          {talking ? (
+            <>
+              <Avatar i={chat} size={38} />
+              <View style={s.fill}>
+                <Text style={s.b}>{contacts[chat]}</Text>
+                <Text style={s.small}>Demo chat</Text>
+              </View>
+              <Link label="Send money" action={() => start(chat)} />
+            </>
+          ) : (
+            <>
+              <View style={s.fill}>
+                {page === 'Home' || page === 'Success' ? (
+                  <Logo />
+                ) : (
+                  <Text style={[root ? s.title : s.heading, { color: tint }]}>
+                    {sending
+                      ? 'Send money'
+                      : page === 'Receipt'
+                        ? 'Transfer receipt'
+                        : page}
+                  </Text>
+                )}
+              </View>
+              {root || (page === 'Amount' && !editing) ? (
+                <>
+                  <Tap
+                    label="Notifications"
+                    style={{ padding: 8 }}
+                    action={() => goto('Notifications')}
+                  >
+                    <Icon name="bell" size={25} color={tint} />
+                    {unread > 0 && (
+                      <View
+                        style={{
+                          position: 'absolute',
+                          top: 6,
+                          right: 6,
+                          width: 9,
+                          height: 9,
+                          borderRadius: 5,
+                          backgroundColor: sending ? '#eabaff' : violet,
+                        }}
+                      />
+                    )}
+                  </Tap>
+                  <Tap
+                    label="Profile and settings"
+                    action={() => goto('Profile')}
+                  >
+                    <Avatar i={6} size={44} />
+                  </Tap>
+                </>
+              ) : (
                 <Text style={s.pill}>Demo</Text>
               )}
-              {root && (
-                <Tap
-                  label="Notifications"
-                  style={s.round}
-                  action={() => goto('Notifications')}
-                >
-                  <Icon name="bell" />
-                </Tap>
-              )}
-              {root && page !== 'Profile' && (
-                <Tap
-                  label="Profile and settings"
-                  style={[s.round, { backgroundColor: green }]}
-                  action={() => goto('Profile')}
-                >
-                  <Icon name="user" color={gold} />
-                </Tap>
-              )}
-            </View>
-          </>
-        )}
-      </View>
-      {step >= 0 && (
-        <View style={[s.row, { marginHorizontal: 20, marginVertical: 10 }]}>
-          {steps.map((t, j) => (
-            <View
-              key={t}
-              style={{
-                flex: 1,
-                height: 4,
-                borderRadius: 4,
-                backgroundColor: j <= step ? green : '#e4eae4',
-              }}
-            />
-          ))}
+            </>
+          )}
         </View>
-      )}
+      </View>
       <View style={s.fill}>
         <ScrollView
           key={page}
@@ -381,75 +420,94 @@ function Demo() {
           onLayout={() =>
             talking && scroll.current?.scrollToEnd({ animated: false })
           }
-          style={talking ? { backgroundColor: '#f6f6ef' } : undefined}
+
           contentContainerStyle={[
             s.body,
-            root && { paddingBottom: 90 },
+            { paddingTop: 6 },
+            page === 'Amount' && { gap: 9 },
             talking && { gap: 10 },
           ]}
         >
           {body}
         </ScrollView>
-        {root && (
-          <Tap
-            label={'Messages, ' + unread + ' unread'}
-            action={() => goto('Messages')}
-            style={s.fab}
-          >
-            <Icon name="chat" size={28} color="white" />
-            {unread > 0 && (
-              <Text
-                style={[s.count, { position: 'absolute', right: -3, top: -4 }]}
-              >
-                {unread}
-              </Text>
-            )}
-          </Tap>
-        )}
       </View>
-      {root && (
-        <View style={[s.bar, s.between, { paddingHorizontal: 4 }]}>
-          {tabs.map((t, i) => (
-            <Tap
-              key={t}
-              label={t}
-              action={() => (i === 2 ? start() : reset(t))}
-              style={[s.center, s.fill, { gap: 4 }]}
-            >
-              <View
-                style={
-                  i === 2
-                    ? [
-                        s.round,
-                        {
-                          backgroundColor: green,
-                          width: 50,
-                          height: 50,
-                          borderRadius: 25,
-                          marginTop: -28,
-                        },
-                      ]
-                    : undefined
-                }
-              >
-                <Icon
-                  name={tabIcons[i]}
-                  color={i === 2 ? gold : t === page ? green : muted}
-                />
-              </View>
-              <Text
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                style={{
-                  color: t === page ? green : muted,
-                  fontSize: 12,
-                  fontWeight: t === page ? '700' : '500',
+      {showTabs && (
+        <View
+          style={[
+            s.bar,
+            s.between,
+            { paddingHorizontal: 4, paddingVertical: 7, gap: 0 },
+          ]}
+        >
+          {tabs.map((tab, i) => {
+            const selected = tab === active;
+            return (
+              <Tap
+                key={tab}
+                label={tab}
+                action={() => {
+                  if (!selected) {
+                    if (tab === 'Send') start();
+                    else reset(tab);
+                  }
                 }}
+                style={[s.fill, s.center, { gap: 3 }]}
               >
-                {t}
-              </Text>
-            </Tap>
-          ))}
+                <View style={{ position: 'relative' }}>
+                  <LinearGradient
+                    colors={
+                      selected
+                        ? ['#9346ff', '#4914b0']
+                        : ['transparent', 'transparent']
+                    }
+                    style={{
+                      width: 42,
+                      height: 33,
+                      borderRadius: 11,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Icon
+                      name={tabIcons[i]}
+                      size={22}
+                      color={selected ? 'white' : ink}
+                    />
+                  </LinearGradient>
+                  {tab === 'Messages' && unread > 0 && (
+                    <Text
+                      style={[
+                        s.count,
+                        {
+                          position: 'absolute',
+                          right: -4,
+                          top: -4,
+                          color: 'white',
+                          backgroundColor: violet,
+                          fontSize: 10,
+                          paddingHorizontal: 5,
+                          paddingVertical: 1,
+                        },
+                      ]}
+                    >
+                      {unread}
+                    </Text>
+                  )}
+                </View>
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={{
+                    fontSize: 12,
+                    fontWeight: selected ? '700' : '500',
+                    color: selected ? violet : ink,
+                  }}
+                >
+                  {tab}
+                </Text>
+              </Tap>
+            );
+          })}
         </View>
       )}
       {footer && <View style={s.bar}>{footer}</View>}

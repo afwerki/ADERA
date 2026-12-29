@@ -1,6 +1,9 @@
-import Svg, { Path, Circle, Rect, Ellipse } from 'react-native-svg';
-import { View, Text } from 'react-native';
+import Svg, { Path, Circle } from 'react-native-svg';
+import { View, Text, Image } from 'react-native';
 const icons = {
+  chart: 'M3 12h4v9H3zM10 3h4v18h-4zM17 8h4v13h-4z',
+  arrow: 'M3 12h18m-8-8 8 8-8 8',
+  diagonal: 'M5 19 19 5M6 5h13v13',
   home: 'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
   people:
     'M14 21v-2a6 5 0 0 0-12 0v2 M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 4q6 3 0 7m1 3q5 1 5 7',
@@ -22,7 +25,7 @@ export type Glyph = keyof typeof icons;
 export function Icon({
   name,
   size = 22,
-  color = '#163b32',
+  color = '#211943',
 }: {
   name: Glyph;
   size?: number;
@@ -41,19 +44,20 @@ export function Icon({
     </Svg>
   );
 }
+
 export function Logo() {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-      <Svg width={35} height={34} viewBox="0 0 34 32">
-        <Path fill="#05533d" d="M1 29 14 3Q17-2 20 3L33 29H25L17 12 9 29Z" />
-        <Path fill="#d6a74e" d="M11 29 17 17 23 29 17 26Z" />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+      <Svg width={34} height={32} viewBox="0 0 34 32">
+        <Path fill="#6820df" d="M0 30 14 4Q17-2 20 4L34 30H25L17 13 8 30Z" />
+        <Path fill="#ac60ff" d="M0 30 14 4Q17-2 20 4L23 10 7 30Z" />
       </Svg>
       <Text
         style={{
           fontWeight: '900',
-          letterSpacing: 3,
-          fontSize: 21,
-          color: '#054c3c',
+          letterSpacing: -1,
+          fontSize: 23,
+          color: '#130d26',
         }}
       >
         ADERA
@@ -61,83 +65,83 @@ export function Logo() {
     </View>
   );
 }
-export function Landscape() {
+export function Waves() {
   return (
     <Svg
-      style={{ position: 'absolute', right: 0, bottom: 0 }}
+      pointerEvents="none"
       width="100%"
       height="100%"
-      viewBox="0 0 360 180"
-      preserveAspectRatio="xMaxYMid slice"
+      style={{ position: 'absolute', top: 0, left: 0 }}
+      viewBox="0 0 360 150"
+      preserveAspectRatio="none"
     >
-      <Circle cx={311} cy={52} r={26} fill="#ffd789" />
-      <Path
-        fill="#398371"
-        d="M160 120 268 68 280 69 305 49 321 55 360 30V180H160"
-      />
-      <Path fill="#13604f" d="M100 143 250 95 287 83 328 62 360 68V180H100" />
-      {Array.from({ length: 20 }, (_, i) => (
-        <Path
-          key={i}
-          fill="none"
-          stroke="#f2d299"
-          opacity={0.38}
-          strokeWidth={0.8}
-          d={
-            'M145 ' +
-            (113 + i * 4) +
-            'Q216 ' +
-            (85 + i * 6) +
-            ' 283 ' +
-            (93 + i * 3) +
-            'T390 ' +
-            (45 + i * 5)
-          }
-        />
-      ))}
-      <Path
-        fill="#023e33"
-        d="M313 120l4-30-16-12 17 7 4-13-1 13 16-9-16 15 1 29ZM279 76q4-9 20-8 9-10 30-4 21 0 25 10l-23 3-11-3-9 5Z"
-      />
+      <Path fill="#ffffff17" d="M208 0Q270 158 360 42V0Z" />
+      <Path fill="#d39aff55" d="M92 150C238 113 275 157 360 38V150Z" />
+      <Path fill="#561dc18a" d="M224 150Q272 97 360 89L360 150Z" />
     </Svg>
   );
 }
+const photos = [
+  require('../assets/selam.jpg'),
+  require('../assets/dawit.jpg'),
+  require('../assets/hana.jpg'),
+  require('../assets/yonas.jpg'),
+  require('../assets/meron.jpg'),
+  require('../assets/abel.jpg'),
+  require('../assets/alex.jpg'),
+];
 export function Avatar({ i, size = 46 }: { i: number; size?: number }) {
-  const c = ['#ae623e', '#79402a', '#be7751', '#925135'][i % 4];
   return (
-    <View
+    <Image
+      source={photos[i]}
       style={{
         width: size,
         height: size,
         borderRadius: size / 2,
+        backgroundColor: '#ebe6ff',
+      }}
+    />
+  );
+}
+
+export function Flag({
+  etb = false,
+  size = 26,
+}: {
+  etb?: boolean;
+  size?: number;
+}) {
+  return (
+    <View
+      style={{
+        borderRadius: size / 2,
         overflow: 'hidden',
-        backgroundColor: ['#fad6b5', '#b4d5cd', '#d4cced', '#edcb85'][i % 4],
+        width: size,
+        height: size,
       }}
     >
-      <Svg width={size} height={size} viewBox="0 0 60 60">
-        <Ellipse
-          cx={30}
-          cy={26}
-          rx={i % 2 ? 15 : 21}
-          ry={i % 2 ? 19 : 23}
-          fill="#281e20"
-        />
-        <Path
-          d="M5 62Q9 44 30 44T55 62"
-          fill={['#fffbec', '#153d36', '#9a3853', '#354769'][i % 4]}
-        />
-        <Path fill={c} d="M24 34v12q6 8 12 0V34" />
-        <Rect x={17} y={12} width={26} height={30} rx={13} fill={c} />
-        <Path fill="#281e20" d="M15 23Q13 5 30 7T45 24L35 15Q27 22 15 23" />
-        <Path
-          d="M23 27h2m10 0h2"
-          stroke="black"
-          strokeWidth={2}
-          strokeLinecap="round"
-        />
-        <Path d="M26 34q4 4 8 0" stroke="white" strokeWidth={1.6} fill="none" />
-        {i % 2 === 0 && (
-          <Path d="M16 30v5m28-5v5" stroke="#ffd672" strokeWidth={3} />
+      <Svg width={size} height={size} viewBox="0 0 30 30">
+        {etb ? (
+          <>
+            <Path fill="#178840" d="M0 0h30v10H0Z" />
+            <Path fill="#ffda23" d="M0 10h30v10H0Z" />
+            <Path fill="#df1831" d="M0 20h30v10H0Z" />
+            <Circle cx={15} cy={15} r={7} fill="#1459ac" />
+            <Path
+              d="M15 9.5 18.3 19.3 9.9 13.3H20.1L11.7 19.3Z"
+              fill="none"
+              stroke="#ffda23"
+              strokeWidth={0.9}
+            />
+          </>
+        ) : (
+          <>
+            <Path fill="#162977" d="M0 0h30v30H0Z" />
+            <Path d="M0 5L30 25M0 25L30 5" stroke="white" strokeWidth={5} />
+            <Path d="M0 5L30 25M0 25L30 5" stroke="#d81736" strokeWidth={2} />
+            <Path d="M0 15H30M15 0V30" stroke="white" strokeWidth={9} />
+            <Path d="M0 15H30M15 0V30" stroke="#d81736" strokeWidth={5} />
+          </>
         )}
       </Svg>
     </View>

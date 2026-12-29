@@ -1,7 +1,18 @@
 import type { ReactNode } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { Icon, type Glyph } from '../Art';
-import { Choice, CTA, Detail, Link, s, green, title } from '../ui';
+import { Avatar, Flag, Icon, type Glyph } from '../Art';
+import {
+  Choice,
+  CTA,
+  Detail,
+  Link,
+  Tap,
+  line,
+  ink,
+  s,
+  violet,
+  title,
+} from '../ui';
 import {
   contacts,
   methods,
@@ -74,7 +85,7 @@ export function renderSend({
   start,
   append,
 }: Props) {
-  const step = steps.findIndex((t) => t === page);
+  const divider = { flex: 1, height: 1, backgroundColor: line };
   const summary = (v: Pick<Transfer, 'gbp' | 'etb' | 'total'>) => (
     <View style={s.box}>
       <Detail label="You send" value={'£' + money(v.gbp)} />
@@ -90,57 +101,216 @@ export function renderSend({
   let body: ReactNode = null,
     footer: ReactNode = null;
   if (page === 'Amount') {
+    const preset = (n: number) => {
+      setReverse(false);
+      setAmount(n.toFixed(2));
+    };
     body = (
       <>
-        {title(
-          'How much?',
-          person < 0
-            ? 'United Kingdom to Ethiopia'
-            : 'Sending to ' + contacts[person],
-        )}
-        {[false, true].map((rev) => (
-          <View key={String(rev)} style={{ gap: 12 }}>
-            {rev && (
-              <Text style={[s.link, { textAlign: 'center' }]}>{exchange}</Text>
-            )}
-            <View style={s.box}>
-              <Text style={s.small}>{rev ? 'They receive' : 'You send'}</Text>
-              <View style={s.row}>
-                <TextInput
-                  accessibilityLabel={rev ? 'Ethiopian birr' : 'British pounds'}
-                  keyboardType="decimal-pad"
-                  selectTextOnFocus
-                  maxLength={10}
-                  value={
-                    reverse === rev
-                      ? amount
-                      : q
-                        ? ((rev ? q.etb : q.gbp) / 100).toFixed(2)
-                        : ''
-                  }
-                  style={s.input}
-                  onChangeText={(v) => {
-                    setReverse(rev);
-                    setAmount(v);
-                  }}
-                />
-                <Text style={s.pill}>{rev ? '🇪🇹  ETB' : '🇬🇧  GBP'}</Text>
+        <Text style={s.heading}>Pay with</Text>
+        <Tap
+          label="Choose payment method"
+          action={() => goto('Payment')}
+          style={[s.box, s.row, { paddingVertical: 9 }]}
+        >
+          {payment === 0 ? (
+            <Text
+              style={[
+                s.pill,
+                {
+                  fontWeight: '900',
+                  fontStyle: 'italic',
+                  fontSize: 18,
+                  color: '#2215a0',
+                },
+              ]}
+            >
+              VISA
+            </Text>
+          ) : (
+            <Icon name="bank" />
+          )}
+          <Text style={[s.b, s.fill]}>{payments[payment]}</Text>
+          <Icon name="next" size={18} />
+        </Tap>
+        <View style={[s.box, { gap: 4, padding: 14 }]}>
+          {[false, true].map((etb) => {
+            const value =
+              reverse === etb
+                ? amount
+                : q
+                  ? ((etb ? q.etb : q.gbp) / 100).toFixed(2)
+                  : '';
+            return (
+              <View key={String(etb)}>
+                {etb && (
+                  <View style={[s.row, { gap: 8, marginVertical: 2 }]}>
+                    <View style={divider} />
+                    <Tap
+                      label="Switch amount input currency"
+                      action={() => {
+                        if (q) {
+                          setAmount(
+                            ((reverse ? q.gbp : q.etb) / 100).toFixed(2),
+                          );
+                          setReverse(!reverse);
+                        }
+                      }}
+                      disabled={!q}
+                      style={[
+                        s.round,
+                        { width: 34, height: 34, backgroundColor: violet },
+                      ]}
+                    >
+                      <Text style={{ color: 'white', fontSize: 19 }}>⇅</Text>
+                    </Tap>
+                    <View style={divider} />
+                  </View>
+                )}
+                <Text style={[s.small, { fontSize: 15 }]}>
+                  {etb ? 'They receive' : 'You send'}
+                </Text>
+                <View style={s.row}>
+                  <TextInput
+                    accessibilityLabel={
+                      etb ? 'Ethiopian birr' : 'British pounds'
+                    }
+                    value={
+                      reverse !== etb && q ? money(etb ? q.etb : q.gbp) : value
+                    }
+                    keyboardType="decimal-pad"
+                    selectTextOnFocus
+                    maxLength={12}
+                    style={[
+                      s.input,
+                      {
+                        fontWeight: '800',
+                        minWidth: 0,
+                        width: 0,
+                        paddingVertical: 3,
+                        fontSize:
+                          value.length > 9 ? 18 : value.length > 7 ? 23 : 30,
+                        color: etb ? violet : ink,
+                        paddingHorizontal: 0,
+                      },
+                    ]}
+                    onChangeText={(v) => {
+                      setReverse(etb);
+                      setAmount(v.replace(/(\d),(?=\d{3}[.,])/g, '$1'));
+                    }}
+                  />
+                  <View
+                    style={[
+                      s.row,
+                      {
+                        gap: 5,
+                        borderRadius: 22,
+                        borderWidth: 1,
+                        borderColor: line,
+                        padding: 7,
+                      },
+                    ]}
+                  >
+                    <Flag etb={etb} size={22} />
+                    <Text style={s.b}>{etb ? 'ETB' : 'GBP'}</Text>
+                  </View>
+                </View>
               </View>
-            </View>
-          </View>
-        ))}
-        {!q && (
-          <Text style={{ color: '#a33526' }}>
-            Enter £1 to £5,000 or the equivalent in birr, with up to two decimal
-            places.
+            );
+          })}
+          <Text style={[s.pill, { textAlign: 'center', fontSize: 15 }]}>
+            {exchange}
           </Text>
+          {!q && (
+            <Text style={{ color: '#a41e42' }}>
+              Enter £1 to £5,000 or the equivalent in birr, with up to two
+              decimal places.
+            </Text>
+          )}
+          {reverse && q && (
+            <Detail
+              label="After penny rounding"
+              value={money(q.etb) + ' ETB'}
+            />
+          )}
+        </View>
+        <View style={s.row}>
+          {[50, 100, 150, 200].map((n) => (
+            <Tap
+              key={n}
+              label={'£' + n}
+              action={() => preset(n)}
+              style={[
+                s.box,
+                s.center,
+                s.fill,
+                { paddingHorizontal: 0, paddingVertical: 10, borderRadius: 24 },
+                q?.gbp === n * 100 && { backgroundColor: violet },
+              ]}
+            >
+              <Text style={[s.b, q?.gbp === n * 100 && { color: 'white' }]}>
+                £{n}
+              </Text>
+            </Tap>
+          ))}
+        </View>
+        {!editing && (
+          <>
+            <Text style={s.heading}>Send to</Text>
+            <Tap
+              label="Choose recipient"
+              action={() => goto('Recipient')}
+              style={[s.box, s.row, { paddingVertical: 9 }]}
+            >
+              {person >= 0 ? (
+                <Avatar i={person} size={40} />
+              ) : (
+                <Icon name="people" />
+              )}
+              <View style={s.fill}>
+                <Text style={s.b}>
+                  {person >= 0 ? contacts[person] : 'Choose recipient'}
+                </Text>
+              </View>
+              {person >= 0 && <Text style={s.link}>Change</Text>}
+              <Icon name="next" size={16} />
+            </Tap>
+            {person >= 0 && (
+              <Tap
+                label="Choose delivery method"
+                action={() => goto('Delivery')}
+                style={s.between}
+              >
+                <Text style={s.small}>Delivery</Text>
+                <Text style={s.link}>{methods[method]} ›</Text>
+              </Tap>
+            )}
+          </>
         )}
-        {reverse && q && (
-          <Detail label="After penny rounding" value={money(q.etb) + ' ETB'} />
-        )}
-        <Detail label="Transfer fee" value={'£' + money(fee)} />
-        <Detail label="Total to pay" value={q ? '£' + money(q.total) : '—'} />
-        <Text style={s.small}>Demo only. No money will move.</Text>
+        <View style={[s.box, s.row, { paddingVertical: 10 }]}>
+          <View style={s.fill}>
+            <Text style={s.small}>Fee</Text>
+            <Text style={s.heading}>£{money(fee)}</Text>
+          </View>
+          <View style={{ width: 1, height: 36, backgroundColor: line }} />
+          <View style={s.fill}>
+            <Text style={s.small}>Total</Text>
+            <Text style={s.heading}>{q ? '£' + money(q.total) : '—'}</Text>
+          </View>
+        </View>
+        <CTA
+          label={
+            editing
+              ? 'Save changes'
+              : person < 0
+                ? 'Select recipient'
+                : 'Review transfer'
+          }
+          disabled={!q}
+          action={() =>
+            editing ? pop() : goto(person < 0 ? 'Recipient' : 'Review')
+          }
+        />
       </>
     );
   }
@@ -169,7 +339,7 @@ export function renderSend({
         />
       </>
     );
-  if (page === 'Payment' && q)
+  if (page === 'Payment')
     body = (
       <>
         {title('How will you pay?', 'Choose a demo payment method.')}
@@ -183,29 +353,11 @@ export function renderSend({
             action={() => setPayment(i)}
           />
         ))}
-        <Detail label="Total to pay" value={'£' + money(q.total)} />
+        {q && <Detail label="Total to pay" value={'£' + money(q.total)} />}
       </>
     );
-  if (['Payment', 'Amount', 'Delivery'].includes(page))
-    footer = (
-      <CTA
-        label={
-          editing
-            ? 'Save changes'
-            : page === 'Payment'
-              ? 'Review transfer'
-              : 'Continue'
-        }
-        disabled={!q}
-        action={() =>
-          editing
-            ? pop()
-            : goto(
-                page === 'Amount' && person >= 0 ? 'Delivery' : steps[step + 1],
-              )
-        }
-      />
-    );
+  if (page === 'Delivery' || page === 'Payment')
+    footer = <CTA label="Save changes" action={pop} />;
   if (page === 'Review' && q) {
     body = (
       <>
@@ -247,11 +399,11 @@ export function renderSend({
                 width: 76,
                 height: 76,
                 borderRadius: 38,
-                backgroundColor: '#dff4e7',
+                backgroundColor: '#eee6ff',
               },
             ]}
           >
-            <Icon name="check" size={40} color={green} />
+            <Icon name="check" size={40} color={violet} />
           </View>
           <Text style={s.title}>Transfer delivered</Text>
           <Text style={s.small}>{contacts[i]} received</Text>

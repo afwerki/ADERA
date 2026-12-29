@@ -1,7 +1,7 @@
 import { Text, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Avatar, Landscape, Icon } from '../Art';
-import { CTA, Tap, Link, s, ink } from '../ui';
+import { Avatar, Flag, Waves, Icon } from '../Art';
+import { CTA, Tap, Link, s, ink, violet } from '../ui';
 import { contacts, type Transfer } from '../model';
 import { TransferList } from './Activity';
 import { EventAnnouncements } from '../events/EventAnnouncements';
@@ -24,31 +24,37 @@ export function Home({
   exchange,
 }: Props) {
   const { width } = useWindowDimensions();
-  const size = Math.min(56, Math.floor((width - 70) / 5));
+  const size = Math.min(66, Math.floor((width - 70) / 4));
   const section = (t: string, p: 'Activity' | 'Recipients') => (
     <View style={s.between}>
       <Text style={s.heading}>{t}</Text>
-      <Link label="View all" action={() => reset(p)} />
+      <Link label="See all" action={() => reset(p)} />
     </View>
   );
   return (
     <>
-      <Text style={s.title}>Hi, Alex</Text>
+      <Text style={[s.title, { fontSize: 31 }]}>Hello, Alex</Text>
       <LinearGradient
-        colors={['#033b31', '#086653']}
+        colors={['#9441f7', '#41189e', '#782be4']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={s.hero}
+        style={[s.hero, { padding: 18, gap: 4 }]}
       >
-        <Landscape />
-        <Text style={{ color: '#d4eadd' }}>Today’s demo rate</Text>
+        <Waves />
+        <View style={s.between}>
+          <Text style={[s.b, { color: 'white' }]}>Today’s demo rate</Text>
+          <View style={s.row}>
+            <Flag />
+            <Flag etb />
+          </View>
+        </View>
         <Text
           style={[
             s.title,
             {
-              fontSize: size < 54 ? 21 : 24,
+              fontSize: size < 54 ? 22 : 27,
               color: 'white',
-              marginBottom: 15,
+              marginBottom: 8,
             },
           ]}
         >
@@ -74,19 +80,16 @@ export function Home({
                 height: size,
                 width: size,
                 borderRadius: size / 2,
-                borderStyle: 'dashed',
-                borderColor: '#699b86',
-                borderWidth: 1,
               },
             ]}
           >
-            <Icon name="plus" />
+            <Icon name="plus" color={violet} size={28} />
           </View>
           <Text style={s.small}>
             {saved.length < contacts.length ? 'New' : 'All'}
           </Text>
         </Tap>
-        {saved.slice(0, 4).map((i) => (
+        {saved.slice(0, 3).map((i) => (
           <Tap
             key={i}
             label={contacts[i]}
@@ -102,7 +105,7 @@ export function Home({
       </View>
       <View>
         {section('Recent activity', 'Activity')}
-        <TransferList history={history} see={see} limit={3} />
+        <TransferList history={history} see={see} limit={2} compact />
       </View>
       <EventAnnouncements />
     </>

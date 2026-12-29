@@ -1,6 +1,8 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { Avatar } from '../Art';
 import { Switch, Text, View } from 'react-native';
 import { Icon, type Glyph } from '../Art';
-import { Choice, Detail, Tap, gold, green, s } from '../ui';
+import { Choice, Detail, Tap, lavender, violet, s } from '../ui';
 import { methods, payments } from '../model';
 
 export const initialPreferences = {
@@ -54,20 +56,18 @@ export function Profile({
 
   return (
     <>
-      <View style={[s.hero, s.row, { backgroundColor: green }]}>
-        <View style={[s.round, { backgroundColor: gold }]}>
-          <Text style={s.b}>AM</Text>
-        </View>
+      <LinearGradient colors={['#8e43ef', '#401694']} style={[s.hero, s.row]}>
+        <Avatar i={6} size={62} />{' '}
         <View style={s.fill}>
           <Text style={[s.heading, { color: 'white' }]}>Alex Morgan</Text>
-          <Text style={[s.small, { color: '#daeee5' }]}>
+          <Text style={[s.small, { color: '#eeeaff' }]}>
             Sample account · United Kingdom
           </Text>
-          <Text style={[s.b, { color: gold, marginTop: 6 }]}>
+          <Text style={[s.b, { color: lavender, marginTop: 6 }]}>
             GBP → Ethiopia · ETB
           </Text>
         </View>
-      </View>
+      </LinearGradient>
       <Text style={s.heading}>Account settings</Text>
       <View style={s.box}>
         {row('user', 'Personal details')}
@@ -108,7 +108,7 @@ export function Settings({
         accessibilityLabel={label}
         value={preferences[key]}
         onValueChange={(value) => change({ [key]: value })}
-        trackColor={{ true: green }}
+        trackColor={{ true: violet }}
       />
     </View>
   );

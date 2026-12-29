@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 import { Avatar, Icon } from '../Art';
-import { Choice, Tap, s, title } from '../ui';
+import { Choice, Tap, s } from '../ui';
 import { contacts } from '../model';
 export function Contact({
   i,
@@ -36,11 +36,10 @@ export function Recipients({ page, saved, select, add }: Props) {
     .filter((i) => !adding || !saved.includes(i));
   return (
     <>
-      {title(
-        all ? page : page === 'Recipient' ? 'Who’s it for?' : page,
-        all ? 'Choose a sample contact.' : 'Choose a recipient in Ethiopia.',
-      )}
-      <View>
+      <Text style={s.small}>
+        {all ? 'Choose a sample contact.' : 'Choose a recipient in Ethiopia.'}
+      </Text>
+      <View style={[s.box, { gap: 0, paddingVertical: 3 }]}>
         {(all ? choices : saved).map((i) => (
           <Contact
             key={i}

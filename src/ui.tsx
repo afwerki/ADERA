@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Pressable,
   Text,
@@ -8,12 +9,13 @@ import {
 } from 'react-native';
 import type { ReactNode } from 'react';
 import { Icon, type Glyph } from './Art';
-export const green = '#054f3f',
-  ink = '#142f29',
-  gold = '#f5cf84',
-  paper = '#fffefa',
-  muted = '#62766f',
-  line = '#e4ebe5';
+export const violet = '#6520da',
+  ink = '#16132d',
+  lavender = '#ece6ff',
+  paper = '#f6f4ff',
+  muted = '#595573',
+  line = '#e8e4f5';
+export const gradient = ['#9748ff', '#4918ad'] as const;
 export const s = StyleSheet.create({
   fill: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -23,7 +25,7 @@ export const s = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 6,
   },
-  body: { padding: 20, gap: 16 },
+  body: { padding: 16, gap: 12 },
   title: { fontSize: 27, fontWeight: '800', color: ink, letterSpacing: -0.8 },
   heading: {
     fontSize: 19,
@@ -33,13 +35,13 @@ export const s = StyleSheet.create({
   },
   b: { fontSize: 15, fontWeight: '600', color: ink },
   small: { fontSize: 13, color: muted, lineHeight: 19 },
-  link: { fontSize: 14, fontWeight: '700', color: '#08644e' },
+  link: { fontSize: 14, fontWeight: '700', color: violet },
   pill: {
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: 18,
-    backgroundColor: '#ebf3ed',
-    color: green,
+    backgroundColor: lavender,
+    color: violet,
     fontSize: 12,
     fontWeight: '600',
     overflow: 'hidden',
@@ -50,21 +52,26 @@ export const s = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#ecf3ed',
+    backgroundColor: lavender,
   },
   box: {
     borderRadius: 19,
     borderWidth: 1,
     borderColor: line,
     backgroundColor: 'white',
-    padding: 16,
+    padding: 14,
+    shadowColor: '#432479',
+    shadowOpacity: 0.09,
+    shadowRadius: 9,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
     gap: 12,
   },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 11,
-    paddingVertical: 15,
+    paddingVertical: 10,
     borderBottomWidth: 1,
     borderColor: line,
   },
@@ -73,9 +80,10 @@ export const s = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: 10,
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: green,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderRadius: 32,
+    backgroundColor: violet,
   },
   center: { alignItems: 'center', gap: 7 },
   bar: {
@@ -87,26 +95,8 @@ export const s = StyleSheet.create({
     gap: 10,
   },
   hero: { borderRadius: 24, padding: 20, overflow: 'hidden', gap: 6 },
-  fab: {
-    position: 'absolute',
-    bottom: 15,
-    right: 17,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: green,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: green,
-    shadowOpacity: 0.24,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 5,
-    borderWidth: 2,
-    borderColor: paper,
-  },
   count: {
-    backgroundColor: gold,
+    backgroundColor: lavender,
     borderRadius: 12,
     color: ink,
     overflow: 'hidden',
@@ -132,7 +122,7 @@ export const s = StyleSheet.create({
     borderBottomLeftRadius: 4,
   },
   mine: {
-    backgroundColor: green,
+    backgroundColor: violet,
     alignSelf: 'flex-end',
     borderBottomRightRadius: 4,
     borderBottomLeftRadius: 18,
@@ -177,12 +167,30 @@ export function CTA({
   return (
     <Tap
       {...{ label, action, disabled }}
-      style={[s.cta, bright && { backgroundColor: gold }]}
+      style={{ alignSelf: bright ? 'flex-start' : 'stretch' }}
     >
-      {bright && <Icon name="send" />}
-      <Text style={[s.b, { color: bright ? ink : 'white', fontSize: 16 }]}>
-        {label}
-      </Text>
+      <LinearGradient
+        colors={bright ? ['#fff', '#f6f3ff'] : gradient}
+        style={s.cta}
+      >
+        <Text
+          style={[
+            s.b,
+            {
+              color: bright ? violet : 'white',
+              fontSize: 16,
+              fontWeight: '700',
+            },
+          ]}
+        >
+          {label}
+        </Text>
+        <Icon
+          name={bright ? 'diagonal' : 'arrow'}
+          color={bright ? violet : 'white'}
+          size={20}
+        />
+      </LinearGradient>
     </Tap>
   );
 }
@@ -191,7 +199,7 @@ export function Link({ label, action }: { label: string; action: () => void }) {
     <Tap
       label={label}
       action={action}
-      style={{ paddingVertical: 7, alignItems: 'center' }}
+      style={{ paddingVertical: 5, alignItems: 'center' }}
     >
       <Text style={s.link}>{label}</Text>
     </Tap>
@@ -217,7 +225,7 @@ export function Choice({
       style={[
         s.box,
         s.row,
-        on && { backgroundColor: '#edf8f1', borderColor: green },
+        on && { backgroundColor: lavender, borderColor: violet },
       ]}
     >
       <View style={s.round}>
